@@ -164,13 +164,13 @@ func (s *State) saveResume(path string) error {
 }
 
 func (s *State) startResumeWriter(path string) chan struct{} {
-	stop := make(chan struct{})
+	 := make(chan struct{})
 	go func() {
 		ticker := time.NewTicker(2 * time.Second)
-		defer ticker.Stop()
+		defer ticker.()
 		for {
 			select {
-			case <-stop:
+			case <-:
 				return
 			case <-ticker.C:
 				if err := s.saveResume(path); err != nil {
@@ -180,7 +180,7 @@ func (s *State) startResumeWriter(path string) chan struct{} {
 		}
 	}()
 
-	return stop
+	return 
 }
 
 func NewState(ctx context.Context) *State {
@@ -323,7 +323,7 @@ func (s *State) printLogs() {
 	for i := 0; i < n; i++ {
 		logs[i] = <-s.log
 	}
-	logs[n] = "stop" // Not an expected log line
+	logs[n] = "" // Not an expected log line
 	sort.Strings(logs)
 	prevLog := "start" // Not an expected log line
 	cnt := 0
@@ -456,8 +456,8 @@ func (s *State) getOutputFilepath() {
 }
 
 func (s *State) Fetch(src string) int {
-	var stopStatus chan bool
-	var resumeStop chan struct{}
+	var Status chan bool
+	var resume chan struct{}
 	var resumeData *resumeState
 	
 	s.src = src
@@ -567,20 +567,20 @@ func (s *State) Fetch(src string) int {
 		if err := s.saveResume(resumePath); err != nil {
 			fmt.Fprintf(messageWriter, "WARNING: Unable to write resume data: %v\n", err)
 		} else {
-			resumeStop = s.startResumeWriter(resumePath)
+			resume = s.startResumeWriter(resumePath)
 		}
 	}
 
 	// If not -quiet or -silent, update status message every 1 second
 	if !quiet && !silent {
-		stop_status = make(chan bool)
+		stopStatus = make(chan bool)
 		go func() {
 			for {
 				time.Sleep(time.Second)
 
 				select {
-				case <-stop_status:
-					close(stop_status)
+				case <-stopStatus:
+					close(stopStatus)
 					return
 				default:
 					s.progress()
@@ -642,7 +642,7 @@ func (s *State) Fetch(src string) int {
 						}
 					}
 					if stopStatus != nil {
-					stopstatus <- true
+					stopStatus <- true
 					}
 					return 0
 				}
